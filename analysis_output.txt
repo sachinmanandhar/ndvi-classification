@@ -1,0 +1,406 @@
+26/03/09 19:03:32 WARN Utils: Your hostname, sachin-ASUS-Zenbook-14-UX3405MA-UX3405MA resolves to a loopback address: 127.0.1.1; using 192.168.2.110 instead (on interface wlo1)
+26/03/09 19:03:32 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/03/09 19:03:33 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+[Stage 0:>                                                          (0 + 1) / 1]                                                                                26/03/09 19:03:50 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+================================================================================
+INITIALIZING SPARK SESSION
+================================================================================
+Spark Version: 3.5.8
+Spark Application ID: local-1773062315339
+
+================================================================================
+PART 1: DATA LOADING AND PREPROCESSING
+================================================================================
+
+1.1 Loading dataset...
+Dataset loaded successfully!
+Total rows: 1522
+Total columns: 8
+
+Original Schema:
+root
+ |-- date: timestamp (nullable = true)
+ |-- NDVI_mean: double (nullable = true)
+ |-- NDVI_std: double (nullable = true)
+ |-- NDVI_min: double (nullable = true)
+ |-- NDVI_max: double (nullable = true)
+ |-- NDVI_count: integer (nullable = true)
+ |-- dataset: string (nullable = true)
+ |-- region: string (nullable = true)
+
+
+Sample data (first 5 rows):
++-------------------+------------------+------------------+------------------+-----------------+----------+--------+-----------+
+|date               |NDVI_mean         |NDVI_std          |NDVI_min          |NDVI_max         |NDVI_count|dataset |region     |
++-------------------+------------------+------------------+------------------+-----------------+----------+--------+-----------+
+|1998-01-31 00:00:00|0.204903865873926 |0.0122381597119586|0.183328803927336 |0.212874254023395|5         |Landsat5|Bundelkhand|
+|1998-02-28 00:00:00|0.205282663269342 |0.0140319455575943|0.185018181944829 |0.221018897189796|5         |Landsat5|Bundelkhand|
+|1998-03-31 00:00:00|0.139632011610271 |0.0588900053349769|0.0426057943169587|0.217840711358799|6         |Landsat5|Bundelkhand|
+|1998-04-30 00:00:00|0.104837279104138 |0.0214868113997651|0.0742367781302883|0.137202922443829|6         |Landsat5|Bundelkhand|
+|1998-05-31 00:00:00|0.0944202789157156|0.0123426518580863|0.07712317951764  |0.116581760547857|10        |Landsat5|Bundelkhand|
++-------------------+------------------+------------------+------------------+-----------------+----------+--------+-----------+
+only showing top 5 rows
+
+
+================================================================================
+PART 1.2: ADDING MISSING COLUMNS TO MEET REQUIREMENTS
+================================================================================
+
+1.2.1 Extracting year and month from date...
+1.2.2 Adding season column...
+1.2.3 Adding NDVI_class column...
+
+Enhanced dataset now has 12 columns:
+['date', 'NDVI_mean', 'NDVI_std', 'NDVI_min', 'NDVI_max', 'NDVI_count', 'dataset', 'region', 'year', 'month', 'season', 'NDVI_class']
+
+Updated Schema:
+root
+ |-- date: timestamp (nullable = true)
+ |-- NDVI_mean: double (nullable = true)
+ |-- NDVI_std: double (nullable = true)
+ |-- NDVI_min: double (nullable = true)
+ |-- NDVI_max: double (nullable = true)
+ |-- NDVI_count: integer (nullable = true)
+ |-- dataset: string (nullable = true)
+ |-- region: string (nullable = true)
+ |-- year: integer (nullable = true)
+ |-- month: integer (nullable = true)
+ |-- season: string (nullable = false)
+ |-- NDVI_class: string (nullable = false)
+
+
+1.2.4 Saving enhanced dataset...
+Enhanced dataset saved as 'ndvi_enhanced.csv'
+
+Enhanced data sample:
++-------------------+------------------+-----+----+------+----------+
+|               date|         NDVI_mean|month|year|season|NDVI_class|
++-------------------+------------------+-----+----+------+----------+
+|1998-01-31 00:00:00| 0.204903865873926|    1|1998|Winter|  Moderate|
+|1998-02-28 00:00:00| 0.205282663269342|    2|1998|Winter|  Moderate|
+|1998-03-31 00:00:00| 0.139632011610271|    3|1998|Spring|       Low|
+|1998-04-30 00:00:00| 0.104837279104138|    4|1998|Spring|       Low|
+|1998-05-31 00:00:00|0.0944202789157156|    5|1998|Spring|  Very Low|
+|1998-06-30 00:00:00|0.0819251666721424|    6|1998|Summer|  Very Low|
+|1998-07-31 00:00:00| 0.108149683235679|    7|1998|Summer|       Low|
+|1998-08-31 00:00:00| 0.139245516667501|    8|1998|Summer|       Low|
+|1998-09-30 00:00:00| 0.177252408419852|    9|1998|Autumn|       Low|
+|1998-10-31 00:00:00| 0.163063807077261|   10|1998|Autumn|       Low|
++-------------------+------------------+-----+----+------+----------+
+only showing top 10 rows
+
+
+================================================================================
+PART 2: EXPLORATORY DATA ANALYSIS
+================================================================================
+
+2.1 DESCRIPTIVE STATISTICS
+--------------------------------------------------------------------------------
++-------+------------------+-------------------+-------------------+-------------------+------------------+
+|summary|         NDVI_mean|           NDVI_std|           NDVI_min|           NDVI_max|        NDVI_count|
++-------+------------------+-------------------+-------------------+-------------------+------------------+
+|  count|              1325|               1227|               1325|               1325|              1522|
+|   mean|0.2355416991149433|0.04123855676278549| 0.1811492706535814| 0.2760220998586658| 5.116294349540079|
+| stddev|0.1659247067957853|0.03969194036439147|0.20139121918644504|0.15565233960716487|5.0307676559847145|
+|    min|-0.239410575199617|1.13286818376348E-5| -0.408900689986199| -0.239410575199617|                 0|
+|    max| 0.638922739188354|  0.288502237703481|  0.638073683847622|  0.656137251488767|                22|
++-------+------------------+-------------------+-------------------+-------------------+------------------+
+
+
+2.2 DATA QUALITY ASSESSMENT
+--------------------------------------------------------------------------------
+Checking for null values in each column:
++----+---------+--------+--------+--------+----------+-------+------+----+-----+------+----------+
+|date|NDVI_mean|NDVI_std|NDVI_min|NDVI_max|NDVI_count|dataset|region|year|month|season|NDVI_class|
++----+---------+--------+--------+--------+----------+-------+------+----+-----+------+----------+
+|   0|      197|     295|     197|     197|         0|      0|     0|   0|    0|     0|         0|
++----+---------+--------+--------+--------+----------+-------+------+----+-----+------+----------+
+
+
+2.3 DISTRIBUTION BY SEASON
+--------------------------------------------------------------------------------
++------+-----+-------------------+-------------------+
+|season|count|           avg_NDVI|        stddev_NDVI|
++------+-----+-------------------+-------------------+
+|Autumn|  387|0.28994066105658917|0.17935873014012252|
+|Spring|  378|0.17325819116885585|0.11544536710795855|
+|Summer|  382| 0.2112377591155945|0.17825678329012143|
+|Winter|  375|0.26779341745108276|0.15873091120852226|
++------+-----+-------------------+-------------------+
+
+
+2.4 DISTRIBUTION BY NDVI CLASS
+--------------------------------------------------------------------------------
++----------+-----+--------------------+------------------+------------------+
+|NDVI_class|count|            avg_NDVI|          min_NDVI|          max_NDVI|
++----------+-----+--------------------+------------------+------------------+
+|      High|   91| 0.35992825140907064| 0.300186840068918|   0.3994603880967|
+|       Low|  481| 0.14939086231248982| 0.100044440024197| 0.199930820219368|
+|  Moderate|  187|  0.2372326892925172| 0.200005551347544| 0.299623608084425|
+|   No Data|  197|                NULL|              NULL|              NULL|
+| Very High|  297|  0.4981817783932328| 0.400107024874636| 0.638922739188354|
+|  Very Low|  269|0.056356039391359136|-0.239410575199617|0.0998949810102203|
++----------+-----+--------------------+------------------+------------------+
+
+
+2.5 TEMPORAL ANALYSIS - YEARLY TRENDS
+--------------------------------------------------------------------------------
+26/03/09 19:03:57 WARN Instrumentation: [14a6583f] regParam is zero, which might cause numerical instability and overfitting.
+[Stage 44:>                                                         (0 + 1) / 1]                                                                                +----+------------+-------------------+--------------------+-----------------+
+|year|observations|           avg_NDVI|            min_NDVI|         max_NDVI|
++----+------------+-------------------+--------------------+-----------------+
+|1998|          36|0.13864129956056573|  0.0444536353846855|0.218671458782426|
+|1999|          52|0.13410033663747384| -0.0726113090034151|0.242482699844568|
+|2000|         105|0.22761852514406852|   -0.11768341015519|0.585260870212775|
+|2001|         108| 0.2191579473516419|  -0.110495431776609|0.584791273913957|
+|2002|         108| 0.2510637532978258| -0.0792863618162499|0.564731039763787|
+|2003|         108|0.25824264215632325|  -0.239410575199617|0.589218130144703|
+|2004|         108|0.22722802426021765| -0.0145570089469522|0.605560781774029|
+|2005|         108|0.23515985662731503| -0.0573299565102076|0.619867068890938|
+|2006|         108|0.23372939642569462|  -0.041508387095425|0.594067675344552|
+|2007|         108|0.23452628045560708|-0.00657410700380367|0.609506566386683|
+|2008|         108| 0.2311469438436458| 0.00831157321617497|0.597712083539583|
+|2009|         108|0.23332513424773563| -0.0995123486173705|0.616446705664642|
+|2010|         108|0.24563161471679507| 0.00484140396200058|0.638922739188354|
+|2011|         105|0.24543449703201062| -0.0981842160220933|0.638176536559722|
+|2012|          72|0.27534113233745183| -0.0788361982372558|0.617975538728124|
+|2013|          72| 0.2696559204724318|  -0.178506594059212|0.613994230676323|
++----+------------+-------------------+--------------------+-----------------+
+
+
+================================================================================
+PART 3: DATA PREPARATION FOR MACHINE LEARNING
+================================================================================
+
+3.1 Cleaning data for machine learning...
+Rows after removing nulls: 1227
+
+3.2 Feature engineering...
+
+================================================================================
+PART 4: REGRESSION ANALYSIS - PREDICTING NDVI_mean
+================================================================================
+
+Objective: Predict NDVI_mean based on temporal features (month, year)
+Technique: Linear Regression
+Rationale: NDVI shows seasonal patterns, linear regression can capture
+           temporal relationships and trends over time.
+
+4.1 Splitting data into training (80%) and testing (20%)...
+Training set: 1017 rows
+Testing set: 210 rows
+
+4.2 Training Linear Regression model...
+
+Model Coefficients: [0.008600105615230454,0.006037754678951954,-0.899792055611029,-0.016663545037996864]
+Intercept: -11.792635751089694
+
+4.3 Making predictions on test set...
+
+4.4 Model Evaluation:
+--------------------------------------------------------------------------------
+Root Mean Squared Error (RMSE): 0.129279
+R-squared (R2): 0.392541
+Mean Absolute Error (MAE): 0.104890
+
+Sample predictions:
++-----------------+-------------------+-----+----+------+
+|        NDVI_mean|         prediction|month|year|season|
++-----------------+-------------------+-----+----+------+
+|0.115587208792582|0.11613211076375762|    2|1998|Winter|
+|0.139632011610271|0.14362838511871523|    3|1998|Spring|
+|0.104837279104138|0.18588358749132716|    4|1998|Spring|
+|0.108149683235679| 0.1957247523866137|    7|1998|Summer|
+|0.163063807077261| 0.1702676265941001|   10|1998|Autumn|
+|0.149638664125855|0.11265334706491181|   12|1998|Winter|
+|0.154987437291413| 0.2538290011147559|    2|1999|Winter|
+| 0.10865590610661| 0.1819177908915499|    7|1999|Summer|
+|0.106995510403461|0.28218137724111614|   12|1999|Winter|
+|0.129437639357178|0.31281131949145013|   12|1999|Winter|
++-----------------+-------------------+-----+----+------+
+only showing top 10 rows
+
+
+================================================================================
+PART 5: CLASSIFICATION ANALYSIS - PREDICTING NDVI_class
+================================================================================
+
+Objective: Classify NDVI vegetation levels (Very Low, Low, Moderate, High, Very High)
+Technique: Random Forest Classifier
+Rationale: Random Forest handles multi-class classification well and can capture
+           non-linear relationships between features and NDVI classes.
+
+5.1 Encoding categorical target variable...
+
+5.2 Splitting data into training (80%) and testing (20%)...
+Training set: 1017 rows
+Testing set: 210 rows
+
+5.3 Training Random Forest Classifier...
+
+5.4 Making predictions on test set...
+
+5.5 Model Evaluation:
+--------------------------------------------------------------------------------
+Accuracy: 0.8810
+F1 Score: 0.8783
+Weighted Precision: 0.8934
+Weighted Recall: 0.8810
+
+Sample predictions:
++----------+----------+-----+------+
+|NDVI_class|prediction|month|season|
++----------+----------+-----+------+
+|       Low|       0.0|    2|Winter|
+|       Low|       0.0|    3|Spring|
+|       Low|       0.0|    4|Spring|
+|       Low|       0.0|    7|Summer|
+|       Low|       0.0|   10|Autumn|
+|       Low|       0.0|   12|Winter|
+|       Low|       0.0|    2|Winter|
+|       Low|       0.0|    7|Summer|
+|       Low|       0.0|   12|Winter|
+|       Low|       0.0|   12|Winter|
++----------+----------+-----+------+
+only showing top 10 rows
+
+
+5.6 Confusion Matrix:
+--------------------------------------------------------------------------------
++----------+----------+-----+
+|NDVI_class|prediction|count|
++----------+----------+-----+
+|      High|       1.0|    1|
+|      High|       3.0|    2|
+|      High|       4.0|    9|
+|       Low|       0.0|   82|
+|       Low|       2.0|    1|
+|  Moderate|       0.0|   10|
+|  Moderate|       3.0|   22|
+| Very High|       1.0|   36|
+| Very High|       4.0|    1|
+|  Very Low|       0.0|   10|
+|  Very Low|       2.0|   36|
++----------+----------+-----+
+
+
+================================================================================
+PART 6: CLUSTERING ANALYSIS - K-MEANS CLUSTERING
+================================================================================
+
+Objective: Identify natural groupings in NDVI data patterns
+Technique: K-Means Clustering
+Rationale: K-Means can discover hidden patterns in vegetation data by grouping
+           similar NDVI measurements, potentially revealing distinct eco-zones.
+
+6.1 Preparing features for clustering...
+
+6.2 Scaling features...
+
+6.3 Finding optimal number of clusters (k=3 to k=7)...
+--------------------------------------------------------------------------------
+k     WSSSE                Silhouette Score    
+--------------------------------------------------------------------------------
+3     2489.2831            0.5644              
+4     2133.6267            0.5162              
+5     1869.9861            0.4137              
+6     1352.5144            0.5133              
+7     1270.0046            0.4947              
+
+6.4 Training K-Means with k=4 clusters...
+
+6.5 Clustering Results:
+--------------------------------------------------------------------------------
+Within Set Sum of Squared Errors (WSSSE): 2133.6267
+Silhouette Score: 0.5162
+
+Cluster Centers:
+Cluster 0: [0.90271554 0.68631115 0.51968286 1.20053944 1.61590481]
+Cluster 1: [ 0.78759254  2.62630563 -0.22592534  1.57245395  2.3700216 ]
+Cluster 2: [3.12396299 0.80829124 2.42205211 3.50287882 2.81339823]
+Cluster 3: [2.52060773 0.62953391 1.957467   2.82210586 0.95985044]
+
+6.6 Cluster Distribution:
+--------------------------------------------------------------------------------
++----------+-----+-------------------+--------------------+
+|prediction|count|      avg_NDVI_mean|        avg_NDVI_std|
++----------+-----+-------------------+--------------------+
+|         0|  653| 0.1453657905882753| 0.02724102130491767|
+|         1|  217|0.12682734158782027| 0.10424316654117043|
+|         2|  179| 0.5030569732234711| 0.03208264763578621|
+|         3|  178| 0.4058976688979451|0.024987422301049417|
++----------+-----+-------------------+--------------------+
+
+
+6.7 Cluster Characteristics by Season:
+--------------------------------------------------------------------------------
++----------+------+-----+-------------------+
+|prediction|season|count|           avg_NDVI|
++----------+------+-----+-------------------+
+|         0|Autumn|   95| 0.1842969891486108|
+|         0|Spring|  260| 0.1333436599494104|
+|         0|Summer|  125| 0.1265615075814088|
+|         0|Winter|  173|0.15564223844221398|
+|         1|Autumn|   98| 0.1517239487678121|
+|         1|Spring|   18|0.05467567012019198|
+|         1|Summer|   74| 0.1035402983786331|
+|         1|Winter|   27| 0.1483867408566336|
+|         2|Autumn|   84| 0.5113907940406147|
+|         2|Summer|   53|0.49439353719496876|
+|         2|Winter|   42|0.49732176276800655|
+|         3|Spring|   63|0.37633075640899655|
+|         3|Summer|   37| 0.3850116070497743|
+|         3|Winter|   78|0.43968612755417663|
++----------+------+-----+-------------------+
+
+
+================================================================================
+PART 7: SAVING RESULTS FOR TABLEAU VISUALIZATION
+================================================================================
+
+7.1 Saving complete enhanced dataset...
+Complete dataset saved to: data_for_tableau_complete/
+
+7.2 Saving regression predictions...
+Regression results saved to: regression_results/
+
+7.3 Saving classification predictions...
+Classification results saved to: classification_results/
+
+7.4 Saving clustering results...
+Clustering results saved to: clustering_results/
+
+================================================================================
+ANALYSIS COMPLETED SUCCESSFULLY!
+================================================================================
+
+SUMMARY OF RESULTS:
+--------------------------------------------------------------------------------
+1. Dataset Enhanced: 12 columns (originally 8)
+   - Added columns: year, month, season, NDVI_class
+
+2. Regression Analysis:
+   - RMSE: 0.129279
+   - R²: 0.392541
+   - MAE: 0.104890
+
+3. Classification Analysis:
+   - Accuracy: 0.8810
+   - F1 Score: 0.8783
+
+4. Clustering Analysis:
+   - Number of clusters: 4
+   - Silhouette Score: 0.5162
+   - WSSSE: 2133.6267
+
+5. Output Files Generated:
+   - ndvi_enhanced.csv (enhanced dataset)
+   - data_for_tableau_complete/ (for Tableau visualization)
+   - regression_results/ (regression predictions)
+   - classification_results/ (classification predictions)
+   - clustering_results/ (clustering assignments)
+================================================================================
+
+Spark session stopped. Analysis complete!
